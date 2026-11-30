@@ -1,0 +1,6 @@
+# Real AI key - NEVER commit or zip this file
+config.txt
+# Temporary files made by SelfTest
+selftest_*.txt
+# Build output
+target/

@@ -1,0 +1,8 @@
+# BajetKampus AI settings - EXAMPLE ONLY.
+# 1. Copy this file and name the copy config.txt (same folder).
+# 2. In config.txt, replace the three values with the real ones from your AI provider.
+# 3. Never share config.txt, never commit it to GitHub, never paste the key in code or chat.
+# The app works without config.txt: the AI button then shows offline tips instead.
+AI_API_KEY=PASTE_YOUR_KEY_HERE
+AI_API_URL=https://your-ai-provider.example/v1/chat/completions
+AI_MODEL=your-model-name
