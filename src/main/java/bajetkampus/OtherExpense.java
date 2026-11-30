@@ -14,7 +14,6 @@ public class OtherExpense extends Expense {
     /** OVERRIDE: always OTHER. */
     @Override
     public String getCategory() {
-        // TODO P1.2: return the word OTHER
-        return "";
+        return "OTHER";
     }
 }

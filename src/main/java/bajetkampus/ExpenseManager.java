@@ -1,148 +1,246 @@
+
 package bajetkampus;
 
 import java.util.Locale;
 
 /**
- * ExpenseManager - the "brain" of BajetKampus.
+ * ExpenseManager - the brain of BajetKampus.
  * Owner: P1 (Core Math & Data)
  *
- * It keeps every expense of the current week in a PLAIN ARRAY plus a counter
- * (the brief forbids ArrayList). It also does ALL the maths: category totals,
- * total spent, remaining balance and the food-waste total.
- * Front ends (ConsoleMenu, BajetKampusGUI) never calculate anything themselves.
+ * Stores all expenses in a plain array and handles the calculations
+ * for total spending, category totals, remaining budget and food waste.
  */
 public class ExpenseManager {
 
-    /** Small on purpose, so the demo (6 expenses) shows the array growing. */
+    // ===== 1. ARRAY AND VARIABLES =====
+
+    /** Initial array capacity. The array grows when it becomes full. */
     public static final int START_CAPACITY = 5;
 
     private Expense[] expenses = new Expense[START_CAPACITY];
-    private int count = 0;            // how many slots of the array are really used
-    private double budget = 0;        // weekly budget in RM; 0 means "not set yet"
-    private String weekStart = "";    // Monday of the week, "yyyy-MM-dd"
-    private int nextId = 1;           // id the next new expense will get
+    private int count = 0;          // Number of expenses currently stored
+    private double budget = 0;      // Weekly budget in RM
+    private String weekStart = "";  // Monday of the week
+    private int nextId = 1;         // ID for the next new expense
 
-    // ---- Helpers for showing money (already written for you) ----
 
-    /**
-     * Formats a number with exactly 2 decimals and a dot, e.g. 4.5 becomes "4.50".
-     * Locale.US makes sure the dot is used even if a laptop's region uses commas.
-     */
+    // ===== 2. MONEY FORMATTING =====
+
+    /** Formats a number to exactly 2 decimal places. */
     public static String twoDp(double value) {
         return String.format(Locale.US, "%.2f", value);
     }
 
-    /** Formats money for people, e.g. 57.0 becomes "RM57.00" and -5 becomes "-RM5.00". */
+    /** Formats a number as Malaysian Ringgit. */
     public static String money(double value) {
         if (value < 0) {
             return "-RM" + twoDp(-value);
         }
+
         return "RM" + twoDp(value);
     }
 
-    // ---- Simple getters and setters (already written for you) ----
-    public double getBudget() { return budget; }
-    public String getWeekStart() { return weekStart; }
-    public void setWeekStart(String weekStart) { this.weekStart = weekStart; }
-    public int getCount() { return count; }
-    public int getNextId() { return nextId; }
 
-    /**
-     * Sets the weekly budget.
-     * Business rule: the budget must be more than RM0.
-     */
-    public void setBudget(double amount) throws InvalidBudgetException {
-        // TODO P1.4: throw InvalidBudgetException if amount <= 0, otherwise store it in budget
+    // ===== 3. GETTERS AND SETTERS =====
+
+    public double getBudget() {
+        return budget;
     }
 
-    /**
-     * Adds one expense to the end of the array.
-     * Business rule: the amount must be more than RM0.
-     * If the array is full it grows first (see growArray).
-     */
-    public void addExpense(Expense e) throws InvalidAmountException {
-        // TODO P1.4: check the amount, grow the array if full, store e at index count, count++, update nextId
+    public String getWeekStart() {
+        return weekStart;
     }
 
-    /**
-     * Makes a new array twice as big and copies every expense into it.
-     * This is what ArrayList does secretly; we do it by hand.
-     */
-    private void growArray() {
-        // TODO P1.4: make a new array twice as long, copy the first count items with a for loop, then replace expenses
+    public void setWeekStart(String weekStart) {
+        this.weekStart = weekStart;
     }
 
-    /** Returns the size of the array right now (5, then 10, then 20...). Used by self-tests. */
+    public int getCount() {
+        return count;
+    }
+
+    public int getNextId() {
+        return nextId;
+    }
+
+    /** Returns the current array capacity. */
     public int getCapacity() {
         return expenses.length;
     }
 
-    /**
-     * Linear search: looks at each stored expense until the id matches.
-     * @return the expense, or null if no expense has that id
-     */
+
+    // ===== 4. BUDGET AND ADDING EXPENSES =====
+
+    /** Sets the weekly budget. The amount must be more than RM0. */
+    public void setBudget(double amount) throws InvalidBudgetException {
+        if (amount <= 0) {
+            throw new InvalidBudgetException("Budget must be more than RM0.");
+        }
+
+        budget = amount;
+    }
+
+    /** Adds an expense to the array. */
+    public void addExpense(Expense e) throws InvalidAmountException {
+
+        // Check whether the expense is valid
+        if (e == null || e.getAmount() <= 0) {
+            throw new InvalidAmountException("Expense amount must be more than RM0.");
+        }
+
+        // Make the array bigger if it is full
+        if (count == expenses.length) {
+            growArray();
+        }
+
+        // Store the expense and update the counters
+        expenses[count] = e;
+        count++;
+
+        // Keep the next ID higher than the ID just added
+        nextId = Math.max(nextId, e.getId() + 1);
+    }
+
+    /** Doubles the array capacity and copies the existing expenses. */
+    private void growArray() {
+        Expense[] newExpenses = new Expense[expenses.length * 2];
+
+        for (int i = 0; i < count; i++) {
+            newExpenses[i] = expenses[i];
+        }
+
+        expenses = newExpenses;
+    }
+
+
+    // ===== 5. FINDING AND DELETING EXPENSES =====
+
+    /** Finds an expense using its ID. Returns null if it is not found. */
     public Expense findById(int id) {
-        // TODO P1.5: loop i from 0 to count-1 and return expenses[i] when its id matches
+        for (int i = 0; i < count; i++) {
+            if (expenses[i].getId() == id) {
+                return expenses[i];
+            }
+        }
+
         return null;
     }
 
-    /**
-     * Deletes the expense with this id by shifting every later item one place left.
-     * @return true if it was deleted, false if the id was not found
-     */
+    /** Deletes an expense and shifts the remaining expenses to the left. */
     public boolean deleteExpense(int id) {
-        // TODO P1.5: find the index, shift later items left, clear the last slot, count--
-        return false;
+        int index = -1;
+
+        // Find the position of the expense
+        for (int i = 0; i < count; i++) {
+            if (expenses[i].getId() == id) {
+                index = i;
+                break;
+            }
+        }
+
+        // Stop if the ID does not exist
+        if (index == -1) {
+            return false;
+        }
+
+        // Shift the expenses after it one position to the left
+        for (int i = index; i < count - 1; i++) {
+            expenses[i] = expenses[i + 1];
+        }
+
+        // Clear the last occupied position
+        expenses[count - 1] = null;
+        count--;
+
+        return true;
     }
 
-    /**
-     * Returns a NEW array holding exactly the stored expenses (no empty slots).
-     * Front ends use this to list or show expenses in a table.
-     */
+
+    // ===== 6. GETTING ALL EXPENSES =====
+
+    /** Returns a new array containing only the stored expenses. */
     public Expense[] getAllExpenses() {
-        // TODO P1.5: make a new array of size count and copy the items in
-        return new Expense[0];
+        Expense[] allExpenses = new Expense[count];
+
+        for (int i = 0; i < count; i++) {
+            allExpenses[i] = expenses[i];
+        }
+
+        return allExpenses;
     }
 
-    /** Adds up the amounts of one category, e.g. getTotalByCategory("FOOD"). */
+
+    // ===== 7. SPENDING CALCULATIONS =====
+
+    /** Calculates the total spent in one category. */
     public double getTotalByCategory(String category) {
-        // TODO P1.6: loop through the array and add amounts whose getCategory() equals category
-        return 0;
+        double total = 0;
+
+        for (int i = 0; i < count; i++) {
+            if (expenses[i].getCategory().equalsIgnoreCase(category)) {
+                total += expenses[i].getAmount();
+            }
+        }
+
+        return total;
     }
 
-    /** Adds up every expense. */
+    /** Calculates the total spent across all categories. */
     public double getTotalSpent() {
-        // TODO P1.6: loop through the array and add every amount
-        return 0;
+        double total = 0;
+
+        for (int i = 0; i < count; i++) {
+            total += expenses[i].getAmount();
+        }
+
+        return total;
     }
 
-    /** Budget minus total spent. Negative means over budget. */
+    /** Calculates the remaining budget. */
     public double getRemaining() {
-        // TODO P1.6: return budget minus getTotalSpent()
-        return 0;
+        return budget - getTotalSpent();
     }
 
-    /**
-     * SDG 12: money spent on food that was thrown away.
-     * Only FoodExpense can answer true to isWasted(), so no category check is needed.
-     */
+    /** Calculates the total amount spent on wasted food. */
+    // SDG 12: money spent on food that was thrown away.
+    // Only FoodExpense can answer true to isWasted(), so no category check is needed.
     public double getFoodWasteTotal() {
-        // TODO P1.6: add the amount of every expense whose isWasted() is true
-        return 0;
+        double total = 0;
+
+        for (int i = 0; i < count; i++) {
+            if (expenses[i].isWasted()) {
+                total += expenses[i].getAmount();
+            }
+        }
+
+        return total;
     }
 
-    /**
-     * Builds the weekly summary text shown on screen and saved to summary.txt.
-     */
+
+    // ===== 8. WEEKLY SUMMARY AND RESET =====
+
+    /** Builds the weekly summary displayed on screen and saved to summary.txt. */
     public String buildSummary() {
-        // TODO P1.7: join the lines shown in the guide, using money(...) for every amount
-        return "TODO: summary";
+        String summary = "WEEKLY SUMMARY\n\n";
+
+        summary += "Week Starting: " + weekStart + "\n";
+        summary += "Weekly Budget: " + money(budget) + "\n\n";
+
+        summary += "Total Expenses: " + count + "\n";
+        summary += "Food: " + money(getTotalByCategory("FOOD")) + "\n";
+        summary += "Transport: " + money(getTotalByCategory("TRANSPORT")) + "\n";
+        summary += "Other: " + money(getTotalByCategory("OTHER")) + "\n\n";
+
+        summary += "Total Spent: " + money(getTotalSpent()) + "\n";
+        summary += "Remaining     : " + money(getRemaining()) + "\n";
+        summary += "Food wasted   : " + money(getFoodWasteTotal()) + "\n";
+        
+        return summary;
     }
 
-    /**
-     * Starts a new week: removes every expense but keeps the budget.
-     */
+    /** Removes all expenses and starts with the initial array capacity again. */
     public void clearExpenses() {
-        // TODO P1.7: replace expenses with a new array of START_CAPACITY and set count to 0
+        expenses = new Expense[START_CAPACITY];
+        count = 0;
     }
 }
