@@ -238,12 +238,21 @@ public class BajetKampusGUI extends JFrame {
      * thread; otherwise the whole window would freeze while waiting.
      */
     private void onAiTips() {
-        // TODO P4.6: disable aiButton, show "Asking the AI...", run app.getSpendingTips() in a new Thread, show the result with SwingUtilities.invokeLater
+        aiButton.setEnabled(false);
+        outputArea.setText("Asking the AI... (this can take a few seconds)");
+        new Thread(() -> {
+            String tips = app.getSpendingTips();          // slow part, off the window thread
+            SwingUtilities.invokeLater(() -> {           // back on the window thread
+                outputArea.setText(tips);
+                aiButton.setEnabled(true);
+            });
+        }).start();
     }
 
     /** Closing the window saves first, then exits. */
     private void onExit() {
-        // TODO P4.7: print app.saveData(), dispose() the window, then System.exit(0)
+        System.out.println(app.saveData());
+        dispose();
         System.exit(0);
     }
 
