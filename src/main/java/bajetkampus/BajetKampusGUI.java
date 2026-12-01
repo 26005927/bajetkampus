@@ -177,7 +177,16 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Set budget" button. */
     private void onSetBudget() {
-        // TODO P4.2: call app.setBudget(budgetField.getText()) in try; catch each custom exception and show a warning dialog
+            try {
+            app.setBudget(budgetField.getText());
+            outputArea.setText("Budget set to " + ExpenseManager.money(app.getManager().getBudget())
+                    + " for the week starting " + app.getManager().getWeekStart() + ".");
+            refreshDashboard();
+        } catch (InvalidInputException ex) {
+            showError("Input error", ex.getMessage());
+        } catch (InvalidBudgetException ex) {
+            showError("Budget error", ex.getMessage());
+        }
     }
 
     /** "Add" button. */
