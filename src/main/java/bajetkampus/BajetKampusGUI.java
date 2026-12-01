@@ -191,7 +191,19 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Add" button. */
     private void onAddExpense() {
-        // TODO P4.3: read the 4 form fields, call app.addExpense in try, clear the form, refresh; catch both exceptions
+            try {
+            Expense e = app.addExpense((String) categoryBox.getSelectedItem(),
+                    descriptionField.getText(), amountField.getText(), wastedBox.isSelected());
+            outputArea.setText("Added: " + e);
+            descriptionField.setText("");
+            amountField.setText("");
+            wastedBox.setSelected(false);
+            refreshDashboard();
+        } catch (InvalidInputException ex) {
+            showError("Input error", ex.getMessage());
+        } catch (InvalidAmountException ex) {
+            showError("Amount error", ex.getMessage());
+        }
     }
 
     /** "Delete selected" button: deletes the row picked in the table. */
