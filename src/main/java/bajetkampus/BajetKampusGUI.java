@@ -160,7 +160,19 @@ public class BajetKampusGUI extends JFrame {
 
     /** Re-reads every number and every expense from the backend and shows them. */
     private void refreshDashboard() {
-        // TODO P4.1: set the 4 labels from app.getManager(), then clear tableModel and add one row per expense
+        ExpenseManager m = app.getManager();
+        budgetLabel.setText("Budget: " + ExpenseManager.money(m.getBudget()));
+        spentLabel.setText("Spent: " + ExpenseManager.money(m.getTotalSpent()));
+        remainingLabel.setText("Remaining: " + ExpenseManager.money(m.getRemaining()));
+        wasteLabel.setText("Food wasted: " + ExpenseManager.money(m.getFoodWasteTotal()));
+
+        tableModel.setRowCount(0);   // remove old rows
+        Expense[] all = m.getAllExpenses();
+        for (int i = 0; i < all.length; i++) {
+            Expense e = all[i];
+            tableModel.addRow(new Object[]{e.getId(), e.getCategory(), e.getDescription(),
+                    ExpenseManager.twoDp(e.getAmount()), e.isWasted() ? "Yes" : "", e.getDate()});
+        }
     }
 
     /** "Set budget" button. */
