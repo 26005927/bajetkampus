@@ -208,7 +208,19 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Delete selected" button: deletes the row picked in the table. */
     private void onDeleteSelected() {
-        // TODO P4.4: get table.getSelectedRow(); if -1 show a message; else read the ID from column 0 and call app.deleteExpense
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            showError("Nothing selected", "Click an expense in the table first.");
+            return;
+        }
+        String id = tableModel.getValueAt(row, 0).toString();
+        try {
+            app.deleteExpense(id);
+            outputArea.setText("Deleted expense #" + id + ".");
+            refreshDashboard();
+        } catch (InvalidInputException ex) {
+            showError("Input error", ex.getMessage());
+        }
     }
 
     /** "Show summary" button. */
