@@ -225,12 +225,12 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Show summary" button. */
     private void onShowSummary() {
-        // TODO P4.5: put app.getSummary() into outputArea
+        outputArea.setText(app.getSummary());
     }
 
     /** "Save summary report" button. */
     private void onSaveReport() {
-        // TODO P4.5: put app.saveSummaryReport() into outputArea
+        outputArea.setText(app.saveSummaryReport());
     }
 
     /**
