@@ -1,38 +1,85 @@
 package bajetkampus;
 
 /**
- * SpendingAdvisor - turns the week's numbers into two spending tips.
- * Owner: P3 (AI Feature)
- *
- * Java calculates every number first (ExpenseManager). The AI only gets the
- * finished totals and writes advice. If the AI is unavailable, AIServiceException
- * is CAUGHT here and offline tips are shown instead, so the app keeps working.
+ * Turns the week's calculated totals into a prompt for the AI,
+ * and falls back to offline tips if the AI service cannot be reached.
  */
 public class SpendingAdvisor {
 
     /**
-     * Builds the plain-English question sent to the AI, using numbers from ExpenseManager.
+     * Builds the prompt using only numbers already calculated by ExpenseManager.
      */
     public String buildPrompt(ExpenseManager m) {
-        // TODO P3.5: join the sentences shown in the guide, using ExpenseManager.money(...) for each number
-        return "";
+        String p = "I am a university student in Malaysia tracking a weekly budget. ";
+        p += "Budget: " + ExpenseManager.money(m.getBudget()) + ". ";
+        p += "Spent this week - Food: " + ExpenseManager.money(m.getTotalByCategory("FOOD"))
+                + ", Transport: " + ExpenseManager.money(m.getTotalByCategory("TRANSPORT"))
+                + ", Other: " + ExpenseManager.money(m.getTotalByCategory("OTHER")) + ". ";
+        p += "Total spent: " + ExpenseManager.money(m.getTotalSpent())
+                + ". Remaining: " + ExpenseManager.money(m.getRemaining()) + ". ";
+        p += "Food bought but thrown away: " + ExpenseManager.money(m.getFoodWasteTotal()) + ". ";
+        p += "Give exactly two short, practical money-saving tips for a student, numbered 1 and 2. "
+                + "Use only the numbers given; do not recalculate them.";
+        return p;
     }
 
     /**
-     * Two rule-based tips that need no internet: one about the biggest category,
-     * one about food waste (SDG 12).
+     * Generates two rule-based tips when the AI is offline:
+     * Tip 1 targets the biggest spending category; Tip 2 targets food waste (SDG 12).
      */
     public String getOfflineTips(ExpenseManager m) {
-        // TODO P3.6: find the biggest category with a loop, pick tip 1 with if/else, then build tip 2 from the food-waste total
-        return "";
+        // Tip 1: the category with the highest total
+        String biggest = Expense.CATEGORIES[0];
+        double biggestTotal = m.getTotalByCategory(biggest);
+        for (int i = 1; i < Expense.CATEGORIES.length; i++) {
+            double t = m.getTotalByCategory(Expense.CATEGORIES[i]);
+            if (t > biggestTotal) {
+                biggest = Expense.CATEGORIES[i];
+                biggestTotal = t;
+            }
+        }
+
+        String tip1;
+        if (biggest.equals("FOOD")) {
+            tip1 = "1. Food is your biggest cost (" + ExpenseManager.money(biggestTotal)
+                    + "). Cook simple meals or pick cheaper cafeteria options a few days a week.";
+        } else if (biggest.equals("TRANSPORT")) {
+            tip1 = "1. Transport is your biggest cost (" + ExpenseManager.money(biggestTotal)
+                    + "). Use the campus shuttle bus or share rides instead of e-hailing alone.";
+        } else {
+            tip1 = "1. Other spending is your biggest cost (" + ExpenseManager.money(biggestTotal)
+                    + "). Make a short list before you shop and wait a day before buying extras.";
+        }
+
+        // Tip 2: food waste (SDG 12)
+        double waste = m.getFoodWasteTotal();
+        double food = m.getTotalByCategory("FOOD");
+        String tip2;
+        if (waste > 0 && food > 0) {
+            long percent = Math.round(waste / food * 100);
+            tip2 = "2. You threw away food worth " + ExpenseManager.money(waste)
+                    + " (" + percent + "% of your food spending). Buy smaller portions or share meals to waste less (SDG 12).";
+        } else {
+            tip2 = "2. No food wasted this week - well done! Keep buying only what you can finish (SDG 12).";
+        }
+
+        return tip1 + "\n" + tip2;
     }
 
     /**
-     * The one method the front ends use. Tries the AI; if AIServiceException is thrown,
-     * catches it and returns a clear fallback message plus the offline tips.
+     * Calls the AI for tips, catching AIServiceException so the app falls back cleanly.
      */
     public String getTips(ExpenseManager m) {
-        // TODO P3.7: return a message if there are no expenses; else try AIHelper.ask(buildPrompt(m)) and catch AIServiceException
-        return "TODO: tips";
+        if (m.getCount() == 0) {
+            return "Add some expenses first, then ask for tips.";
+        }
+        try {
+            String reply = AIHelper.ask(buildPrompt(m));
+            return "AI spending tips:\n" + reply;
+        } catch (AIServiceException ex) {
+            return "AI is unavailable right now: " + ex.getMessage() + "\n"
+                    + "Your budget tracker still works. Offline tips instead:\n"
+                    + getOfflineTips(m);
+        }
     }
 }
