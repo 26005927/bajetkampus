@@ -27,8 +27,8 @@ public class DataStore {
      * "EXP,1,FOOD,Nasi lemak,4.50,false,2026-12-07"
      */
     public static String expenseToLine(Expense e) {
-        // TODO P2.1: join EXP, id, category, description, amount (2dp), wasted, date with commas
-        return "";
+        return "EXP," + e.getId() + "," + e.getCategory() + "," + e.getDescription() + ","
+        + ExpenseManager.twoDp(e.getAmount()) + "," + e.isWasted() + "," + e.getDate();
     }
 
     /**
@@ -36,8 +36,21 @@ public class DataStore {
      * @return the expense, or null if the line is broken (wrong number of parts, letters in a number...)
      */
     public static Expense lineToExpense(String line) {
-        // TODO P2.1: split on commas, check there are 7 parts starting with EXP, parse inside try/catch
-        return null;
+        String[] parts = line.split(",");
+        if (parts.length != 7 || !parts[0].trim().equals("EXP")) {
+            return null;
+        }
+        try {
+            int id = Integer.parseInt(parts[1].trim());
+            String category = parts[2].trim();
+            String description = parts[3].trim();
+            double amount = Double.parseDouble(parts[4].trim());
+            boolean wasted = parts[5].trim().equals("true");
+            String date = parts[6].trim();
+            return Expense.create(id, category, description, amount, wasted, date);
+        } catch (NumberFormatException ex) {
+            return null;   // letters where a number should be
+        }
     }
 
     /**
@@ -46,8 +59,24 @@ public class DataStore {
      * @return true if both files were written, false if something went wrong
      */
     public static boolean saveAll(ExpenseManager m) {
-        // TODO P2.2: write budget.txt (header + BUD line) and expenses.txt (header + one line per expense) with PrintWriter
-        return false;
+        try {
+            PrintWriter budgetOut = new PrintWriter(new FileWriter(BUDGET_FILE));
+            budgetOut.println("# BajetKampus budget file. Format: BUD,amount,weekStart");
+            budgetOut.println("BUD," + ExpenseManager.twoDp(m.getBudget()) + "," + m.getWeekStart());
+            budgetOut.close();
+
+            PrintWriter expOut = new PrintWriter(new FileWriter(EXPENSES_FILE));
+            expOut.println("# BajetKampus expenses file. Format: EXP,id,CATEGORY,description,amount,wasted,date");
+            Expense[] all = m.getAllExpenses();
+            for (int i = 0; i < all.length; i++) {
+                expOut.println(expenseToLine(all[i]));
+            }
+            expOut.close();
+            return true;
+        } catch (IOException ex) {
+            System.out.println("Save failed: " + ex.getMessage());
+            return false;
+        }
     }
 
     /**
@@ -56,8 +85,59 @@ public class DataStore {
      * @return a message for the user, e.g. "Loaded budget RM100.00 and 6 expenses (0 broken lines skipped)."
      */
     public static String loadAll(ExpenseManager m) {
-        // TODO P2.3: read both files with Scanner(new File(...)), skip # lines, rebuild the manager, count broken lines
-        return "TODO: load files";
+        int loaded = 0;
+        int skipped = 0;
+
+        // 1) budget.txt
+        try {
+            Scanner in = new Scanner(new File(BUDGET_FILE));
+            while (in.hasNextLine()) {
+                String line = in.nextLine().trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;   // comment or blank line
+                }
+                String[] parts = line.split(",");
+                if (parts.length == 3 && parts[0].equals("BUD")) {
+                    try {
+                        m.setBudget(Double.parseDouble(parts[1]));
+                        m.setWeekStart(parts[2]);
+                    } catch (NumberFormatException | InvalidBudgetException ex) {
+                        skipped++;   // a budget of 0 is saved before one is set; just skip it
+                    }
+                }
+            }
+            in.close();
+        } catch (FileNotFoundException ex) {
+            return "No saved data yet - starting fresh.";
+        }
+
+        // 2) expenses.txt
+        try {
+            Scanner in = new Scanner(new File(EXPENSES_FILE));
+            while (in.hasNextLine()) {
+                String line = in.nextLine().trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                Expense e = lineToExpense(line);
+                if (e == null) {
+                    skipped++;
+                    continue;
+                }
+                try {
+                    m.addExpense(e);
+                    loaded++;
+                } catch (InvalidAmountException ex) {
+                    skipped++;
+                }
+            }
+            in.close();
+        } catch (FileNotFoundException ex) {
+            // no expenses saved yet - that is fine
+        }
+
+        return "Loaded budget " + ExpenseManager.money(m.getBudget()) + " and " + loaded
+                + " expenses (" + skipped + " broken lines skipped).";
     }
 
     /**
@@ -65,7 +145,15 @@ public class DataStore {
      * @return true if it was written
      */
     public static boolean appendSummary(String summaryText) {
-        // TODO P2.4: open new FileWriter(SUMMARY_FILE, true) so it appends, print the text and a blank line
-        return false;
+        try {
+            PrintWriter out = new PrintWriter(new FileWriter(SUMMARY_FILE, true));   // true = append
+            out.println(summaryText);
+            out.println();
+            out.close();
+            return true;
+        } catch (IOException ex) {
+            System.out.println("Could not write summary: " + ex.getMessage());
+            return false;
+        }
     }
 }
