@@ -41,16 +41,37 @@ public class AppController {
      * Letters, blanks, "NaN" and "Infinity" are rejected instead of crashing.
      */
     public static double parseAmount(String text) throws InvalidInputException {
-        // TODO P2.5: reject blank text, try Double.parseDouble inside try/catch, reject NaN and Infinity
-        return 0;
+        if (text == null || text.trim().isEmpty()) {
+            throw new InvalidInputException("Please type an amount, for example 4.50.");
+        }
+        double value;
+        try {
+            value = Double.parseDouble(text.trim());
+        } catch (NumberFormatException ex) {
+            throw new InvalidInputException("\"" + text.trim()
+                    + "\" is not a number. Type digits only, for example 4.50 (no RM).");
+        }
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            throw new InvalidInputException("Please type a normal amount, for example 4.50.");
+        }
+        return value;
     }
 
     /**
      * Checks a description: not empty, no commas (they would break expenses.txt), max 40 characters.
      */
     public static String cleanDescription(String text) throws InvalidInputException {
-        // TODO P2.5: trim it, then throw InvalidInputException if empty, contains a comma, or is longer than 40
-        return text;
+        if (text == null || text.trim().isEmpty()) {
+            throw new InvalidInputException("Description cannot be empty.");
+        }
+        String clean = text.trim();
+        if (clean.contains(",")) {
+            throw new InvalidInputException("Description cannot contain commas (they break the save file).");
+        }
+        if (clean.length() > 40) {
+            throw new InvalidInputException("Description must be 40 characters or less.");
+        }
+        return clean;
     }
 
     /**
@@ -58,8 +79,24 @@ public class AppController {
      * @return the category in capitals, e.g. "FOOD"
      */
     public static String parseCategory(String text) throws InvalidInputException {
-        // TODO P2.5: turn 1/2/3 into a category word, upper-case the text, check it is in Expense.CATEGORIES
-        return "FOOD";
+        if (text == null) {
+            throw new InvalidInputException("Please choose a category.");
+        }
+        String t = text.trim().toUpperCase();
+        if (t.equals("1")) {
+            t = "FOOD";
+        } else if (t.equals("2")) {
+            t = "TRANSPORT";
+        } else if (t.equals("3")) {
+            t = "OTHER";
+        }
+        for (int i = 0; i < Expense.CATEGORIES.length; i++) {
+            if (Expense.CATEGORIES[i].equals(t)) {
+                return t;
+            }
+        }
+        throw new InvalidInputException("Unknown category \"" + text.trim()
+                + "\". Choose 1 (FOOD), 2 (TRANSPORT) or 3 (OTHER).");
     }
 
     // ------------------------------------------------------------------
@@ -70,7 +107,9 @@ public class AppController {
      * Sets the weekly budget from typed text and starts the week on this Monday.
      */
     public void setBudget(String amountText) throws InvalidInputException, InvalidBudgetException {
-        // TODO P2.6: parseAmount, then manager.setBudget, then manager.setWeekStart(mondayOfThisWeek())
+        double amount = parseAmount(amountText);
+        manager.setBudget(amount);           // may throw InvalidBudgetException
+        manager.setWeekStart(mondayOfThisWeek());
     }
 
     /**
@@ -80,8 +119,14 @@ public class AppController {
      */
     public Expense addExpense(String categoryText, String descriptionText, String amountText,
                               boolean wasted) throws InvalidInputException, InvalidAmountException {
-        // TODO P2.6: validate the 3 texts, build with Expense.create(manager.getNextId(), ...), then manager.addExpense
-        return null;
+        String category = parseCategory(categoryText);
+        String description = cleanDescription(descriptionText);
+        double amount = parseAmount(amountText);
+        boolean reallyWasted = wasted && category.equals("FOOD");
+        Expense e = Expense.create(manager.getNextId(), category, description, amount,
+                reallyWasted, today());
+        manager.addExpense(e);               // may throw InvalidAmountException
+        return e;
     }
 
     /**
@@ -89,8 +134,13 @@ public class AppController {
      * @return true if deleted, false if no expense has that ID
      */
     public boolean deleteExpense(String idText) throws InvalidInputException {
-        // TODO P2.6: Integer.parseInt inside try/catch (throw InvalidInputException on letters), then manager.deleteExpense
-        return false;
+        int id;
+        try {
+            id = Integer.parseInt(idText.trim());
+        } catch (NumberFormatException ex) {
+            throw new InvalidInputException("\"" + idText.trim() + "\" is not an ID number.");
+        }
+        return manager.deleteExpense(id);
     }
 
     /** The weekly summary text (calculated by ExpenseManager). */
@@ -113,23 +163,31 @@ public class AppController {
      * @return a message for the user
      */
     public String saveData() {
-        // TODO P2.7: call DataStore.saveAll(manager) and return a success or failure sentence
-        return "TODO: save";
+        if (DataStore.saveAll(manager)) {
+            return "Saved to budget.txt and expenses.txt.";
+        }
+        return "Could not save. Check that the project folder is not read-only.";
     }
 
     /**
      * Adds this week's summary to summary.txt (the "generated report" the brief asks for).
      */
     public String saveSummaryReport() {
-        // TODO P2.7: call DataStore.appendSummary(getSummary()) and return a sentence
-        return "TODO: report";
+        if (DataStore.appendSummary(getSummary())) {
+            return "Summary added to summary.txt.";
+        }
+        return "Could not write summary.txt.";
     }
 
     /**
      * Ends the week: saves the summary report, clears the expenses, keeps the budget.
      */
     public String startNewWeek() {
-        // TODO P2.7: saveSummaryReport(), manager.clearExpenses(), set the new Monday, saveData()
-        return "TODO: new week";
+        saveSummaryReport();
+        manager.clearExpenses();
+        manager.setWeekStart(mondayOfThisWeek());
+        saveData();
+        return "Last week's summary was added to summary.txt. Expenses cleared; budget kept at "
+                + ExpenseManager.money(manager.getBudget()) + ".";
     }
 }
