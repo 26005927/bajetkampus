@@ -1,0 +1,7 @@
+# BajetKampus expenses file. Format: EXP,id,CATEGORY,description,amount,wasted,date
+EXP,1,FOOD,Nasi lemak,4.50,false,2026-12-07
+EXP,2,FOOD,Chicken rice,7.00,true,2026-12-07
+EXP,3,TRANSPORT,Grab to Mid Valley,12.80,false,2026-12-07
+EXP,4,FOOD,Roti canai,3.20,true,2026-12-07
+EXP,5,OTHER,Printing notes,5.50,false,2026-12-07
+EXP,6,TRANSPORT,LRT top-up,10.00,false,2026-12-07

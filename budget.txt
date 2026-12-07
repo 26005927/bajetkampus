@@ -1,0 +1,2 @@
+# BajetKampus budget file. Format: BUD,amount,weekStart
+BUD,100.00,2026-12-07

@@ -39,8 +39,7 @@ Version 2 · 28 Nov 2026 · replaces the earlier Member 1–4 contract. Roles fo
 
 ## 3. Classes and fixed signatures
 
-`// TODO P1.4` means "write this method; instructions are in guide step P1.4".
-`// done` means it is already written in the starter project.
+All methods below are implemented (`// done`).
 
 ### P1 — Core Math & Data
 
@@ -52,39 +51,39 @@ protected int id;
 protected String description;
 protected double amount;
 protected String date;
-public Expense(int id, String description, double amount, String date)   // TODO P1.1
+public Expense(int id, String description, double amount, String date)   // done
 public int getId()   // done
 public String getDescription()   // done
 public double getAmount()   // done
 public String getDate()   // done
 public abstract String getCategory()   // abstract - each child overrides
 public boolean isWasted()   // done
-public String toString()   // TODO P1.1
-public static Expense create(int id, String category, String description, double amount, boolean wasted, String date)   // TODO P1.3
+public String toString()   // done
+public static Expense create(int id, String category, String description, double amount, boolean wasted, String date)   // done
 ```
 
 #### `FoodExpense`
 `public class FoodExpense extends Expense`
 ```java
 private boolean wasted;
-public FoodExpense(int id, String description, double amount, boolean wasted, String date)   // TODO P1.2
-public String getCategory()   // TODO P1.2
-public boolean isWasted()   // TODO P1.2
-public String toString()   // TODO P1.2
+public FoodExpense(int id, String description, double amount, boolean wasted, String date)   // done
+public String getCategory()   // done
+public boolean isWasted()   // done
+public String toString()   // done
 ```
 
 #### `TransportExpense`
 `public class TransportExpense extends Expense`
 ```java
 public TransportExpense(int id, String description, double amount, String date)   // done
-public String getCategory()   // TODO P1.2
+public String getCategory()   // done
 ```
 
 #### `OtherExpense`
 `public class OtherExpense extends Expense`
 ```java
 public OtherExpense(int id, String description, double amount, String date)   // done
-public String getCategory()   // TODO P1.2
+public String getCategory()   // done
 ```
 
 #### `ExpenseManager`
@@ -103,19 +102,19 @@ public String getWeekStart()   // done
 public void setWeekStart(String weekStart)   // done
 public int getCount()   // done
 public int getNextId()   // done
-public void setBudget(double amount) throws InvalidBudgetException   // TODO P1.4
-public void addExpense(Expense e) throws InvalidAmountException   // TODO P1.4
-private void growArray()   // TODO P1.4
+public void setBudget(double amount) throws InvalidBudgetException   // done
+public void addExpense(Expense e) throws InvalidAmountException   // done
+private void growArray()   // done
 public int getCapacity()   // done
-public Expense findById(int id)   // TODO P1.5
-public boolean deleteExpense(int id)   // TODO P1.5
-public Expense[] getAllExpenses()   // TODO P1.5
-public double getTotalByCategory(String category)   // TODO P1.6
-public double getTotalSpent()   // TODO P1.6
-public double getRemaining()   // TODO P1.6
-public double getFoodWasteTotal()   // TODO P1.6
-public String buildSummary()   // TODO P1.7
-public void clearExpenses()   // TODO P1.7
+public Expense findById(int id)   // done
+public boolean deleteExpense(int id)   // done
+public Expense[] getAllExpenses()   // done
+public double getTotalByCategory(String category)   // done
+public double getTotalSpent()   // done
+public double getRemaining()   // done
+public double getFoodWasteTotal()   // done
+public String buildSummary()   // done
+public void clearExpenses()   // done
 ```
 
 ### P2 — Menu & File Saving
@@ -128,18 +127,18 @@ private SpendingAdvisor advisor = new SpendingAdvisor();
 public ExpenseManager getManager()   // done
 public static String today()   // done
 public static String mondayOfThisWeek()   // done
-public static double parseAmount(String text) throws InvalidInputException   // TODO P2.5
-public static String cleanDescription(String text) throws InvalidInputException   // TODO P2.5
-public static String parseCategory(String text) throws InvalidInputException   // TODO P2.5
-public void setBudget(String amountText) throws InvalidInputException, InvalidBudgetException   // TODO P2.6
-public Expense addExpense(String categoryText, String descriptionText, String amountText, boolean wasted) throws InvalidInputException, InvalidAmountException   // TODO P2.6
-public boolean deleteExpense(String idText) throws InvalidInputException   // TODO P2.6
+public static double parseAmount(String text) throws InvalidInputException   // done
+public static String cleanDescription(String text) throws InvalidInputException   // done
+public static String parseCategory(String text) throws InvalidInputException   // done
+public void setBudget(String amountText) throws InvalidInputException, InvalidBudgetException   // done
+public Expense addExpense(String categoryText, String descriptionText, String amountText, boolean wasted) throws InvalidInputException, InvalidAmountException   // done
+public boolean deleteExpense(String idText) throws InvalidInputException   // done
 public String getSummary()   // done
 public String getSpendingTips()   // done
 public String loadData()   // done
-public String saveData()   // TODO P2.7
-public String saveSummaryReport()   // TODO P2.7
-public String startNewWeek()   // TODO P2.7
+public String saveData()   // done
+public String saveSummaryReport()   // done
+public String startNewWeek()   // done
 ```
 
 #### `ConsoleMenu`
@@ -148,12 +147,12 @@ public String startNewWeek()   // TODO P2.7
 private AppController app;
 private Scanner in;
 public ConsoleMenu(AppController app, Scanner in)   // done
-public void run()   // TODO P2.8
-private void printMenu()   // TODO P2.8
-private void doSetBudget()   // TODO P2.9
-private void doAddExpense()   // TODO P2.9
-private void doDeleteExpense()   // TODO P2.10
-private void doListExpenses()   // TODO P2.10
+public void run()   // done
+private void printMenu()   // done
+private void doSetBudget()   // done
+private void doAddExpense()   // done
+private void doDeleteExpense()   // done
+private void doListExpenses()   // done
 ```
 
 #### `DataStore`
@@ -162,11 +161,11 @@ private void doListExpenses()   // TODO P2.10
 public static String EXPENSES_FILE = "expenses.txt";
 public static String BUDGET_FILE = "budget.txt";
 public static String SUMMARY_FILE = "summary.txt";
-public static String expenseToLine(Expense e)   // TODO P2.1
-public static Expense lineToExpense(String line)   // TODO P2.1
-public static boolean saveAll(ExpenseManager m)   // TODO P2.2
-public static String loadAll(ExpenseManager m)   // TODO P2.3
-public static boolean appendSummary(String summaryText)   // TODO P2.4
+public static String expenseToLine(Expense e)   // done
+public static Expense lineToExpense(String line)   // done
+public static boolean saveAll(ExpenseManager m)   // done
+public static String loadAll(ExpenseManager m)   // done
+public static boolean appendSummary(String summaryText)   // done
 ```
 
 #### `InvalidAmountException`
@@ -194,21 +193,21 @@ public InvalidInputException(String message)   // done
 ```java
 public static String CONFIG_FILE = "config.txt";
 public static String LOG_FILE = "ai_log.txt";
-public static String readConfig(String name)   // TODO P3.1
-public static String escapeJson(String text)   // TODO P3.2
-public static String buildRequestJson(String model, String prompt)   // TODO P3.2
-public static String extractContent(String json)   // TODO P3.3
-public static String ask(String prompt) throws AIServiceException   // TODO P3.4
+public static String readConfig(String name)   // done
+public static String escapeJson(String text)   // done
+public static String buildRequestJson(String model, String prompt)   // done
+public static String extractContent(String json)   // done
+public static String ask(String prompt) throws AIServiceException   // done
 private static String readAll(InputStream stream) throws IOException   // done
-public static void logReply(String prompt, String reply)   // TODO P3.4
+public static void logReply(String prompt, String reply)   // done
 ```
 
 #### `SpendingAdvisor`
 `public class SpendingAdvisor`
 ```java
-public String buildPrompt(ExpenseManager m)   // TODO P3.5
-public String getOfflineTips(ExpenseManager m)   // TODO P3.6
-public String getTips(ExpenseManager m)   // TODO P3.7
+public String buildPrompt(ExpenseManager m)   // done
+public String getOfflineTips(ExpenseManager m)   // done
+public String getTips(ExpenseManager m)   // done
 ```
 
 #### `AIServiceException`
@@ -238,21 +237,22 @@ private JTextArea outputArea = new JTextArea(12, 60);
 private JButton aiButton = new JButton("Get AI tips");
 public BajetKampusGUI(AppController app)   // done
 private void buildLayout()   // done
-private void refreshDashboard()   // TODO P4.1
-private void onSetBudget()   // TODO P4.2
-private void onAddExpense()   // TODO P4.3
-private void onDeleteSelected()   // TODO P4.4
-private void onShowSummary()   // TODO P4.5
-private void onSaveReport()   // TODO P4.5
-private void onAiTips()   // TODO P4.6
-private void onExit()   // TODO P4.7
+private void refreshDashboard()   // done
+private void onSetBudget()   // done
+private void onAddExpense()   // done
+private void onDeleteSelected()   // done
+private void onShowSummary()   // done
+private void onSaveReport()   // done
+private void onAiTips()   // done
+private void onStartNewWeek()   // done
+private void onExit()   // done
 private void showError(String title, String message)   // done
 ```
 
 #### `Main`
 `public class Main`
 ```java
-public static void main(String[] args)   // TODO P4.8
+public static void main(String[] args)   // done
 ```
 
 #### `SelfTest` — complete, do not edit

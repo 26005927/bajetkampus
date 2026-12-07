@@ -120,11 +120,13 @@ public class BajetKampusGUI extends JFrame {
         JButton deleteButton = new JButton("Delete selected");
         JButton summaryButton = new JButton("Show summary");
         JButton reportButton = new JButton("Save summary report");
+        JButton newWeekButton = new JButton("Start new week");
         JButton saveButton = new JButton("Save");
         buttons.add(deleteButton);
         buttons.add(summaryButton);
         buttons.add(reportButton);
         buttons.add(aiButton);
+        buttons.add(newWeekButton);
         buttons.add(saveButton);
 
         outputArea.setEditable(false);
@@ -147,6 +149,7 @@ public class BajetKampusGUI extends JFrame {
         summaryButton.addActionListener(e -> onShowSummary());
         reportButton.addActionListener(e -> onSaveReport());
         aiButton.addActionListener(e -> onAiTips());
+        newWeekButton.addActionListener(e -> onStartNewWeek());
         saveButton.addActionListener(e -> outputArea.setText(app.saveData()));
         // Only food can be wasted, so the tick box works only when FOOD is chosen.
         categoryBox.addActionListener(e -> {
@@ -177,7 +180,7 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Set budget" button. */
     private void onSetBudget() {
-            try {
+        try {
             app.setBudget(budgetField.getText());
             outputArea.setText("Budget set to " + ExpenseManager.money(app.getManager().getBudget())
                     + " for the week starting " + app.getManager().getWeekStart() + ".");
@@ -191,7 +194,7 @@ public class BajetKampusGUI extends JFrame {
 
     /** "Add" button. */
     private void onAddExpense() {
-            try {
+        try {
             Expense e = app.addExpense((String) categoryBox.getSelectedItem(),
                     descriptionField.getText(), amountField.getText(), wastedBox.isSelected());
             outputArea.setText("Added: " + e);
@@ -247,6 +250,19 @@ public class BajetKampusGUI extends JFrame {
                 aiButton.setEnabled(true);
             });
         }).start();
+    }
+
+    /** "Start new week" button: archives summary, clears expenses, keeps budget. */
+    private void onStartNewWeek() {
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Save this week's summary to summary.txt and clear all expenses for a new week?",
+                "Start new week",
+                JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            outputArea.setText(app.startNewWeek());
+            refreshDashboard();
+        }
     }
 
     /** Closing the window saves first, then exits. */

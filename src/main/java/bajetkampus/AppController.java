@@ -134,6 +134,9 @@ public class AppController {
      * @return true if deleted, false if no expense has that ID
      */
     public boolean deleteExpense(String idText) throws InvalidInputException {
+        if (idText == null || idText.trim().isEmpty()) {
+            throw new InvalidInputException("Please enter an ID number.");
+        }
         int id;
         try {
             id = Integer.parseInt(idText.trim());
