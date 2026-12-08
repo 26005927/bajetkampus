@@ -604,7 +604,7 @@ public class BajetKampusGUI extends JFrame {
         leftForm.add(tag);
 
         styleComboBox(categoryBox);
-        categoryBox.setPreferredSize(new Dimension(124, 34));
+        categoryBox.setPreferredSize(new Dimension(142, 34));
         leftForm.add(categoryBox);
 
         descriptionField.setPreferredSize(new Dimension(210, 34));
